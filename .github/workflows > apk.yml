@@ -1,20 +1,62 @@
-name: Gerar APK
-on: [push, workflow_dispatch]
+name: Build Star Game X APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Baixar arquivos do repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Aceitar licenças e instalar componentes Android
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" --verbose
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
-      - run: unzip -o StarGameX.zip
-      - run: gradle -p MeuPlayer assembleDebug
-      - uses: actions/upload-artifact@v4
+          gradle-version: '8.9'
+
+      - name: Localizar projeto Android
+        shell: bash
+        run: |
+          PROJECT_DIR="$(find . -type f -name settings.gradle -not -path '*/.gradle/*' -printf '%h\\n' | head -n 1)"
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "::error::Não encontrei settings.gradle. Confira se os arquivos do projeto foram enviados ao repositório."
+            find . -maxdepth 5 -type f | sort | head -n 250
+            exit 1
+          fi
+          echo "Projeto Android encontrado em: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Compilar APK
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+          gradle --no-daemon clean assembleDebug
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
         with:
-          name: StarGameX-apk
-          path: MeuPlayer/app/build/outputs/apk/debug/app-debug.apk
+          name: Star-Game-X-APK
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
