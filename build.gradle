@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.stargamex.player'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.stargamex.player'
+        minSdk 24
+        targetSdk 35
+        versionCode 5
+        versionName '1.4'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.media:media:1.7.0'
+}
