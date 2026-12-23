@@ -12,25 +12,48 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Baixar arquivos do repositório
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Preparar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar componentes Android
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Preparar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle assembleDebug
+      - name: Localizar projeto Android
+        shell: bash
+        run: |
+          PROJECT_DIR="$(find . -type f -name settings.gradle -not -path '*/.gradle/*' -printf '%h\\n' | head -n 1)"
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "::error::Não encontrei settings.gradle no repositório. Confira se os arquivos extraídos do projeto foram enviados."
+            find . -maxdepth 4 -type f | sort | head -n 200
+            exit 1
+          fi
+          echo "Projeto Android encontrado em: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Upload APK
+      - name: Compilar APK
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+          gradle --no-daemon clean assembleDebug
+
+      - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
           name: Star-Game-X-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
