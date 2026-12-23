@@ -1,3 +1,4 @@
+
 name: Build Star Game X APK
 
 on:
@@ -11,8 +12,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Baixar arquivos do repositório
+      - name: Baixar arquivos do repositorio
         uses: actions/checkout@v4
 
       - name: Preparar Java
@@ -23,13 +25,10 @@ jobs:
 
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: 11076708
-          accept-android-sdk-licenses: true
 
       - name: Instalar componentes Android
-        shell: bash
         run: |
+          yes | sdkmanager --licenses
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Preparar Gradle
@@ -41,12 +40,14 @@ jobs:
         shell: bash
         run: |
           PROJECT_DIR="$(find . -type f -name settings.gradle -not -path '*/.gradle/*' -printf '%h\n' | head -n 1)"
+
           if [ -z "$PROJECT_DIR" ]; then
-            echo "::error::Não encontrei settings.gradle. Confira se os arquivos extraídos do projeto foram enviados ao repositório."
-            find . -maxdepth 5 -type f | sort | head -n 250
+            echo "::error::Arquivo settings.gradle nao encontrado."
+            find . -maxdepth 5 -type f | sort
             exit 1
           fi
-          echo "Projeto Android encontrado em: $PROJECT_DIR"
+
+          echo "Projeto encontrado em: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Compilar APK
