@@ -12,9 +12,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: unzip -o MeuPlayer.zip
+      - run: unzip -o StarGameX.zip
       - run: gradle -p MeuPlayer assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: MeuPlayer-apk
+          name: StarGameX-apk
           path: MeuPlayer/app/build/outputs/apk/debug/app-debug.apk
