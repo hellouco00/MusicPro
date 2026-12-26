@@ -462,6 +462,18 @@ body.busca #fundo{display:none}
 })();
 </script>
 Android/Chrome voltar: biblioteca -> busca/player; playlists permanecem na área da biblioteca.
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById('f');
+    if(form) {
+        form.onsubmit = function(e) {
+            e.preventDefault();
+            const termo = document.getElementById('q') ? document.getElementById('q').value : "";
+            if(termo) buscarEMusica(termo);
+        };
+    }
+});
+</script>
 window.addEventListener('popstate',e=>{
  const view=e.state?.sgx?e.state.view:'player';
  if(view==='player'){sgNav=[];sgShowView('player');return}
