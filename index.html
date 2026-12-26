@@ -428,3 +428,40 @@ body.busca #fundo{display:none}
   };
 })();
 </script>
+</style>
+<script>
+(function(){
+  const f=document.createElement('div');f.id='fundo';
+  f.style.backgroundImage='url('+document.querySelector('#app>img').src+')';
+  document.body.prepend(f);
+  window.sgAndroidRecognitionResult=function(json){
+    try{const m=JSON.parse(json);document.getElementById('busca').click();
+      document.getElementById('q').value=(m.title||'')+' '+(m.artist||'');
+      document.getElementById('f').requestSubmit();}catch(e){}
+  };
+})();
+</script>
+/style>
+<style id="sgx-v27-tela">
+html,body{height:100%!important;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+#app{flex:none;z-index:0;width:min(100vw,calc(100dvh * 941 / 1525))!important;height:min(100dvh,calc(100vw * 1525 / 941))!important;margin:0!important}
+#fundo{position:fixed;inset:-40px;z-index:-1;background-size:cover;background-position:center;filter:blur(24px) brightness(.55)}
+body.busca #fundo{display:none}
+</style>
+<script>
+(function(){
+  const f=document.createElement('div');f.id='fundo';
+  f.style.backgroundImage='url('+document.querySelector('#app>img').src+')';
+  document.body.prepend(f);
+  window.sgAndroidRecognitionResult=function(json){
+    try{const m=JSON.parse(json);document.getElementById('busca').click();
+      document.getElementById('q').value=(m.title||'')+' '+(m.artist||'');
+      document.getElementById('f').requestSubmit();}catch(e){}
+  };
+})();
+</script>
+
+
+
+
